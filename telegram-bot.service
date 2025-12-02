@@ -1,0 +1,47 @@
+# Systemd Service для Telegram Bot
+# Путь: /etc/systemd/system/telegram-bot.service
+
+[Unit]
+Description=Telegram Content Bot (Webhook)
+After=network.target
+Documentation=https://github.com/yourusername/telegram_content_bot
+
+[Service]
+Type=simple
+User=root
+Group=root
+WorkingDirectory=/opt/telegram_content_bot
+
+# Виртуальное окружение
+Environment="PATH=/opt/telegram_content_bot/venv/bin"
+
+# Запуск webhook версии
+ExecStart=/opt/telegram_content_bot/venv/bin/python src/main_webhook.py
+
+# Автоперезапуск при падении
+Restart=always
+RestartSec=10
+
+# Логирование
+StandardOutput=journal
+StandardError=journal
+SyslogIdentifier=telegram-bot
+
+# Ограничения ресурсов (опционально)
+# MemoryLimit=512M
+# CPUQuota=50%
+
+[Install]
+WantedBy=multi-user.target
+
+# ============================================
+# Команды для управления:
+# ============================================
+# sudo systemctl daemon-reload          # Перезагрузить конфиги
+# sudo systemctl enable telegram-bot    # Автозапуск при загрузке
+# sudo systemctl start telegram-bot     # Запустить
+# sudo systemctl stop telegram-bot      # Остановить
+# sudo systemctl restart telegram-bot   # Перезапустить
+# sudo systemctl status telegram-bot    # Статус
+# sudo journalctl -u telegram-bot -f    # Логи в реальном времени
+# sudo journalctl -u telegram-bot -n 100 # Последние 100 строк логов
